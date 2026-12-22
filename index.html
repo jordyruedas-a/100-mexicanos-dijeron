@@ -1,32 +1,474 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>100 Mexicanos Dijeron</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/menu.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>100 Mexicanos Dijeron · Juego de preguntas</title>
+<style>
+:root{
+  --bg:#070b3a; --bg2:#101a6e; --panel:#0c1450; --panel2:#16228a;
+  --gold:#ffcf3f; --gold-d:#b8860b; --gold-l:#fff1b0;
+  --pink:#ff3d8b; --cyan:#3be0ff; --red:#ef2b3d; --green:#27d17f;
+  --ink:#f4f6ff; --muted:#9aa8e6; --r:18px; --ease:cubic-bezier(.23,1,.32,1);
+  --display:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+html,body{height:100%}
+body{font-family:var(--body);color:var(--ink);min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased;background-attachment:fixed;
+  background:radial-gradient(1100px 650px at 50% -5%,#2a3cc4 0,transparent 62%),radial-gradient(800px 500px at 0% 100%,#4a1480 0,transparent 55%),radial-gradient(800px 500px at 100% 100%,#0b4f8c 0,transparent 55%),var(--bg)}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;opacity:.35;
+  background:conic-gradient(from 200deg at 50% -10%,transparent 0 12%,rgba(255,255,255,.14) 14%,transparent 17% 40%,rgba(255,255,255,.1) 43%,transparent 46% 62%,rgba(255,255,255,.12) 64%,transparent 68%);animation:sweep 14s ease-in-out infinite alternate}
+@keyframes sweep{to{transform:rotate(9deg)}}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.screen{display:none;min-height:100dvh;padding:clamp(12px,2.6vw,28px);flex-direction:column;align-items:center;gap:clamp(12px,2vw,22px);position:relative;z-index:1}
+.screen.on{display:flex;animation:in .45s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:var(--display);line-height:1.05}
+.logo{font-family:var(--display);text-align:center;font-size:clamp(34px,8vw,84px);color:var(--gold);letter-spacing:.01em;
+  text-shadow:0 3px 0 var(--gold-d),0 6px 0 #5b3f04,0 14px 30px rgba(0,0,0,.55)}
+.logo b{display:block;font-size:.5em;color:#fff;letter-spacing:.2em;text-shadow:0 3px 0 var(--pink),0 10px 24px rgba(0,0,0,.5)}
+.card{width:100%;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.2);
+  border-radius:var(--r);padding:clamp(14px,2.2vw,24px);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(4px)}
+.card h3{font-family:var(--body);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:800}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:140px}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+input[type=text],input[type=number],textarea{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);border-radius:12px;color:var(--ink);font:inherit;font-size:16px;padding:11px 14px;width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,207,63,.22);outline:none}
+textarea{resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.5;min-height:280px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:800;font-size:16px;padding:13px 24px;border-radius:999px;transition:transform .16s var(--ease),box-shadow .2s,filter .2s;user-select:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.gold{color:#2b1d00;background:linear-gradient(180deg,var(--gold-l),var(--gold) 45%,var(--gold-d));box-shadow:0 6px 0 #6b4d07,0 14px 26px rgba(0,0,0,.4)}
+.btn.gold:hover{filter:brightness(1.07);transform:translateY(-2px)}
+.btn.gold:active{box-shadow:0 2px 0 #6b4d07;transform:translateY(4px)}
+.btn.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24)}
+.btn.ghost:hover{background:rgba(255,255,255,.2)}
+.btn.red{color:#fff;background:linear-gradient(180deg,#ff6a78,var(--red) 50%,#9d1020);box-shadow:0 6px 0 #5a0711,0 14px 26px rgba(0,0,0,.4)}
+.btn.red:active{box-shadow:0 2px 0 #5a0711;transform:translateY(4px)}
+.btn.green{color:#05281a;background:linear-gradient(180deg,#8dffc4,var(--green));box-shadow:0 6px 0 #0c6b42,0 14px 26px rgba(0,0,0,.4)}
+.btn.green:active{box-shadow:0 2px 0 #0c6b42;transform:translateY(4px)}
+.btn.big{font-size:clamp(18px,2.6vw,24px);padding:16px 38px}
+.btn.sm{font-size:14px;padding:10px 16px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.iconbtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;font-size:18px;transition:background .2s,transform .16s}
+.iconbtn:hover{background:rgba(255,255,255,.2)} .iconbtn:active{transform:scale(.92)}
+.top{width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;user-select:none}
+.sw input{width:20px;height:20px;accent-color:var(--gold)}
+.foot{margin-top:auto;display:flex;gap:18px;color:var(--muted);font-size:13px;flex-wrap:wrap;justify-content:center;align-items:center}
+.foot button{text-decoration:underline;color:var(--muted)}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:700}
+
+/* marcador */
+.hud{width:100%;max-width:1200px;display:grid;grid-template-columns:1fr minmax(160px,230px) 1fr;gap:12px;align-items:stretch}
+.team{border-radius:var(--r);padding:12px 18px;position:relative;border:2px solid transparent;transition:all .3s var(--ease);cursor:default;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.team.t1{background:linear-gradient(135deg,#ff3d8b,#a3135c)} .team.t2{background:linear-gradient(135deg,#2a8bff,#123f9e)}
+.team.ctl{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,207,63,.35),0 0 40px rgba(255,207,63,.35);transform:translateY(-3px)}
+.team.can{cursor:pointer}
+.team .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .who{font-size:12px;opacity:.9;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .pt{font-family:var(--display);font-size:clamp(32px,5.4vw,54px);line-height:1;font-variant-numeric:tabular-nums}
+.xs{display:flex;gap:6px;position:absolute;right:14px;top:12px}
+.xs i{width:22px;height:22px;border-radius:6px;border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;font:900 14px var(--display);font-style:normal;color:transparent;transition:all .25s var(--ease)}
+.xs i.on{background:var(--red);border-color:#fff;color:#fff;transform:scale(1.1)}
+.bankbox{border-radius:var(--r);background:linear-gradient(180deg,#0b1244,#050825);border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;box-shadow:0 0 30px rgba(255,207,63,.25)}
+.bankbox span{font-size:11px;letter-spacing:.25em;color:var(--gold);font-weight:800}
+.bankbox b{font-family:var(--display);font-size:clamp(34px,5.4vw,56px);color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.bankbox small{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* pizarra */
+.stage{width:100%;max-width:1200px;display:flex;flex-direction:column;gap:14px}
+.qbox{border-radius:var(--r);padding:clamp(14px,2.4vw,24px);text-align:center;background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--gold);box-shadow:0 0 0 6px rgba(0,0,0,.25),0 20px 40px rgba(0,0,0,.4);position:relative}
+.qbox .qn{position:absolute;left:16px;top:-13px;background:var(--gold);color:#2b1d00;font-weight:900;font-size:12px;letter-spacing:.15em;padding:5px 14px;border-radius:999px}
+.qbox h2{font-size:clamp(20px,3.6vw,40px);font-family:var(--display);letter-spacing:.01em}
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px;border-radius:22px;background:linear-gradient(180deg,#050825,#0a1040);border:3px solid var(--gold);box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 20px 40px rgba(0,0,0,.4);grid-auto-flow:column;grid-template-rows:repeat(4,1fr)}
+@media(max-width:700px){.board{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}}
+.slot{perspective:900px;height:clamp(54px,8.6vh,78px);cursor:pointer;border:0;padding:0;background:none;text-align:left;display:block;width:100%}
+.slot .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s var(--ease)}
+.slot.rev .in{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;padding:0 16px;gap:14px}
+.face.f{justify-content:center;background:linear-gradient(180deg,#2d44d8,#14208a);border:2px solid #7f94ff;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
+.face.f b{font-family:var(--display);font-size:clamp(24px,4vw,36px);color:var(--gold-l);text-shadow:0 3px 0 #0a1060;width:clamp(36px,5vw,50px);height:clamp(36px,5vw,50px);display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.35);border:2px solid var(--gold)}
+.face.b{transform:rotateX(180deg);justify-content:space-between;background:linear-gradient(180deg,var(--gold-l),var(--gold) 55%,var(--gold-d));color:#2b1d00;border:2px solid #fff3b8}
+.face.b span{font-weight:900;font-size:clamp(16px,2.6vw,26px);text-transform:uppercase;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.face.b em{font-style:normal;font-family:var(--display);font-size:clamp(20px,3vw,32px);background:#0b1244;color:#fff;padding:3px 14px;border-radius:10px;min-width:56px;text-align:center}
+.slot.late .face.b{background:linear-gradient(180deg,#6b73b8,#3a4090);color:#e8ecff;border-color:#8c95e0}
+.slot.empty{pointer-events:none}.slot.empty .face.f{background:rgba(255,255,255,.04);border:2px dashed rgba(255,255,255,.15);box-shadow:none}.slot.empty .face.f b{opacity:.2}
+.slot:not(.rev):hover .in{transform:translateY(-3px)}
+.slot.rev.just .face.b{animation:glow 1s ease-out}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(255,241,176,.9)}100%{box-shadow:0 0 0 30px rgba(255,241,176,0)}}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.banner{display:none;text-align:center;font-family:var(--display);font-size:clamp(18px,3vw,30px);color:#fff;padding:10px 20px;border-radius:14px;background:linear-gradient(90deg,transparent,rgba(255,61,139,.5),transparent);animation:pulseB 1.1s ease-in-out infinite}
+.banner.on{display:block}
+@keyframes pulseB{50%{opacity:.6}}
+.turnbar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.tring{width:56px;height:56px;position:relative}
+.tring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tring circle{fill:none;stroke-width:9}.tring .bg{stroke:rgba(255,255,255,.18)}.tring .fg{stroke:var(--cyan);stroke-linecap:round}
+.tring.low .fg{stroke:var(--red)}
+.tring span{position:absolute;inset:0;display:grid;place-items:center;font:900 16px var(--display);font-variant-numeric:tabular-nums}
+
+/* modales y efectos */
+.overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(3,5,30,.85);backdrop-filter:blur(6px);padding:16px}
+.overlay.on{display:grid;animation:in .3s var(--ease)}
+.modal{width:min(96vw,760px);max-height:92dvh;overflow:auto;background:linear-gradient(180deg,#16228a,#0a1048);border:2px solid var(--gold);border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.modal.wide{width:min(96vw,960px)}
+.modal h2{color:var(--gold);font-size:clamp(22px,3.4vw,30px);margin-bottom:12px}
+.modal ol,.modal ul{padding-left:22px;display:grid;gap:9px;line-height:1.5}
+.modal code{background:rgba(0,0,0,.4);padding:2px 7px;border-radius:6px;font-size:.92em;color:var(--gold-l)}
+.modal .bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.status{font-size:14px;font-weight:700}.status.ok{color:var(--green)}.status.bad{color:#ff8a96}
+.bigx{position:fixed;inset:0;z-index:70;display:none;place-items:center;pointer-events:none}
+.bigx.on{display:grid}
+.bigx span{font-family:var(--display);font-size:min(60vw,60vh);color:var(--red);line-height:1;text-shadow:0 0 0 #fff,0 14px 0 #5a0711,0 0 90px rgba(239,43,61,.9);-webkit-text-stroke:6px #fff;animation:xin 1.2s var(--ease) forwards}
+@keyframes xin{0%{transform:scale(.2) rotate(-12deg);opacity:0}18%{transform:scale(1.1) rotate(2deg);opacity:1}70%{opacity:1}100%{transform:scale(1);opacity:0}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:80;width:100%;height:100%}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#000d;border:1px solid var(--gold);padding:12px 20px;border-radius:999px;opacity:0;transition:all .3s var(--ease);z-index:99;font-weight:700;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.podium{display:flex;gap:16px;align-items:flex-end;justify-content:center;margin:8px 0;flex-wrap:wrap}
+.pod{border-radius:16px 16px 0 0;padding:16px 26px;text-align:center;min-width:150px;background:rgba(255,255,255,.14)}
+.pod.w{background:linear-gradient(180deg,var(--gold-l),var(--gold-d));color:#2b1d00;height:210px;box-shadow:0 0 60px rgba(255,207,63,.5)}
+.pod.l{height:150px}
+.pod b{font-family:var(--display);font-size:44px;display:block}
+.plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
-
 <body>
-    <div class="container">
-        <div class="logo-container">
-            <img src="images/logo.png" alt="100 Mexicanos Dijeron" class="logo">
-        </div>
 
-        <div class="menu-options">
-            <button id="play-game" class="menu-btn main-btn">Jugar partida</button>
-            <button id="quick-round" class="menu-btn">Ronda rápida</button>
-            <button id="create-questions" class="menu-btn">Crear preguntas</button>
-            <button id="instructions" class="menu-btn">Instrucciones</button>
-        </div>
-
-        <div class="lights"></div>
+<!-- ============ INICIO ============ -->
+<section id="s-setup" class="screen on">
+  <div class="top"><span></span>
+    <div class="row" style="gap:8px">
+      <button class="iconbtn" id="b-help" title="Cómo jugar" aria-label="Cómo jugar">?</button>
+      <button class="iconbtn" id="b-mute" title="Sonido" aria-label="Sonido">🔊</button>
     </div>
+  </div>
+  <h1 class="logo">100 MEXICANOS<b>DIJERON</b></h1>
 
-    <audio id="start-sound" src="sounds/start.mp3" type="audio/mpeg" preload="auto"></audio>
-    <script src="js/menu.js"></script>
+  <div class="card" style="max-width:1000px">
+    <h3>Equipos y jugadores</h3>
+    <div class="row">
+      <div class="field"><label for="n1">Equipo 1</label><input id="n1" type="text" maxlength="22"></div>
+      <div class="field" style="max-width:150px"><label for="p1">Jugadores</label><input id="p1" type="number" min="1" max="12"></div>
+      <div class="field"><label for="n2">Equipo 2</label><input id="n2" type="text" maxlength="22"></div>
+      <div class="field" style="max-width:150px"><label for="p2">Jugadores</label><input id="p2" type="number" min="1" max="12"></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div class="field"><label for="pl1">Nombres del equipo 1 (opcional, separados por coma)</label><input id="pl1" type="text" placeholder="Ana, Beto, Carla"></div>
+      <div class="field"><label for="pl2">Nombres del equipo 2 (opcional, separados por coma)</label><input id="pl2" type="text" placeholder="Dani, Edgar, Fer"></div>
+    </div>
+  </div>
+
+  <div class="card" style="max-width:1000px">
+    <h3>Reglas</h3>
+    <div class="row">
+      <div class="field" style="max-width:190px"><label for="rounds">Preguntas (rondas)</label><input id="rounds" type="number" min="1" max="60"></div>
+      <div class="field" style="max-width:190px"><label for="secs">Segundos por turno <small>(0 = sin reloj)</small></label><input id="secs" type="number" min="0" max="120"></div>
+      <div class="field" style="max-width:190px"><label for="strikes">Errores para el robo</label><input id="strikes" type="number" min="1" max="5"></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <label class="sw"><input type="checkbox" id="dbl"> Última ronda vale doble</label>
+      <label class="sw"><input type="checkbox" id="shuf"> Mezclar el orden de las preguntas</label>
+    </div>
+  </div>
+
+  <div class="card" style="max-width:1000px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div><h3 style="margin-bottom:6px">Banco de preguntas</h3><span class="pill" id="bankInfo">0 preguntas</span></div>
+    <button class="btn ghost" id="openBank">✏️ Editar, importar y exportar</button>
+  </div>
+
+  <button class="btn gold big" id="go">🎤 ¡Empezar el juego!</button>
+  <div class="foot"><span>Atajos en juego: 1-8 revelar · X error · N siguiente</span><button id="b-diag">Copiar diagnóstico</button></div>
+</section>
+
+<!-- ============ JUEGO ============ -->
+<section id="s-game" class="screen">
+  <div class="top">
+    <button class="iconbtn" id="g-home" title="Volver al inicio" aria-label="Volver al inicio">⌂</button>
+    <div class="row" style="gap:8px">
+      <button class="iconbtn" id="g-help" title="Cómo jugar" aria-label="Cómo jugar">?</button>
+      <button class="iconbtn" id="g-mute" title="Sonido" aria-label="Sonido">🔊</button>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="team t1" id="tm1"><div class="xs" id="xs1"></div><div class="nm" id="nm1"></div><div class="who" id="who1"></div><div class="pt" id="pt1">0</div></div>
+    <div class="bankbox"><span>EN JUEGO</span><b id="bank">0</b><small id="mult"></small></div>
+    <div class="team t2" id="tm2"><div class="xs" id="xs2"></div><div class="nm" id="nm2"></div><div class="who" id="who2"></div><div class="pt" id="pt2">0</div></div>
+  </div>
+
+  <div class="stage">
+    <div class="qbox"><span class="qn" id="qn">PREGUNTA 1/5</span><h2 id="qt"></h2></div>
+    <div class="banner" id="banner"></div>
+    <div class="board" id="board"></div>
+    <div class="turnbar">
+      <div class="tring" id="tring"><svg viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25"/><circle class="fg" id="tarc" cx="30" cy="30" r="25" stroke-dasharray="157" stroke-dashoffset="0"/></svg><span id="tnum"></span></div>
+      <span class="pill" id="turnTxt"></span>
+    </div>
+    <div class="ctrl">
+      <button class="btn red" id="xbtn">✖ Error (X)</button>
+      <button class="btn ghost sm" id="pbtn">⏸ Pausa</button>
+      <button class="btn ghost sm" id="skip">⏭ Saltar pregunta</button>
+      <button class="btn ghost sm" id="showall">👁 Mostrar todas</button>
+      <button class="btn green" id="next" style="display:none">Siguiente ➜</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL ============ -->
+<section id="s-end" class="screen" style="justify-content:center">
+  <h1 class="logo" id="endT">¡Ganador!</h1>
+  <div class="podium" id="podium"></div>
+  <div class="row"><button class="btn gold big" id="again">🔁 Jugar otra vez</button><button class="btn ghost" id="toSetup">Cambiar ajustes</button></div>
+</section>
+
+<!-- Banco de preguntas -->
+<div class="overlay" id="ov-bank"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="bh">
+  <h2 id="bh">Banco de preguntas</h2>
+  <p style="color:var(--muted);line-height:1.5;margin-bottom:10px">Una pregunta por línea: <code>Pregunta ; respuesta:puntos ; respuesta:puntos ; …</code> (de 2 a 8 respuestas). También sirve con tabuladores, como una hoja de cálculo o un archivo de Anki. Las líneas que empiezan con <code>#</code> se ignoran.</p>
+  <textarea id="bankTxt" spellcheck="false" aria-label="Preguntas"></textarea>
+  <div class="bar"><span class="status" id="bankStat"></span></div>
+  <div class="bar">
+    <button class="btn gold sm" id="bApply">✔ Guardar cambios</button>
+    <button class="btn ghost sm" id="bFile">📂 Importar archivo…</button>
+    <button class="btn ghost sm" id="bPaste">📋 Pegar del portapapeles</button>
+    <button class="btn ghost sm" id="bCopy">Copiar todo</button>
+    <button class="btn ghost sm" id="bDown">⬇ Exportar .txt</button>
+    <button class="btn ghost sm" id="bAdd">+ Pregunta de ejemplo</button>
+    <button class="btn ghost sm" id="bReset">Restaurar las de fábrica</button>
+    <button class="btn ghost sm" id="bClose" style="margin-left:auto">Cerrar</button>
+  </div>
+  <input type="file" id="fileIn" accept=".txt,.csv,.tsv,text/plain" hidden>
+</div></div>
+
+<!-- Ayuda -->
+<div class="overlay" id="ov-help"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="hh">
+  <h2 id="hh">Cómo jugar</h2>
+  <ol>
+    <li><b>Arma los equipos.</b> Pon nombres, cuántos jugadores hay y, si quieres, sus nombres. El juego te dice quién responde en cada turno.</li>
+    <li><b>Quien modera maneja la pantalla.</b> Se lee la pregunta en voz alta. Un equipo tiene el control (se marca en dorado; toca un equipo para cambiarlo antes de la primera respuesta).</li>
+    <li><b>Respuestas.</b> Cuando el equipo diga una respuesta que está en el tablero, <b>toca esa casilla</b> (o la tecla 1-8): se voltea y suma sus puntos al pozo “En juego”.</li>
+    <li><b>Errores.</b> Si dicen algo que no está, toca <b>Error</b> (tecla X). Si se acaba el reloj, cuenta como error. Al juntar todos los errores, ¡se abre el <b>robo</b>!</li>
+    <li><b>Robo.</b> El otro equipo tiene una sola oportunidad: si acierta una casilla, se lleva todo el pozo; si falla, se lo queda el equipo que tenía el control.</li>
+    <li><b>Si descubren todo el tablero</b>, el equipo con el control se lleva el pozo. En la última ronda, los puntos pueden valer doble.</li>
+    <li><b>Tus propias preguntas.</b> En el inicio abre “Editar, importar y exportar”. Pega o importa un archivo con el formato <code>Pregunta ; Respuesta:35 ; Otra:20</code>, igual de rápido que con Anki, y expórtalo cuando quieras para compartirlo.</li>
+    <li><b>Saltar.</b> ¿Una pregunta no gusta? “Saltar pregunta” pasa a otra sin dar puntos.</li>
+  </ol>
+  <div class="bar" style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn gold" id="helpClose">Entendido</button></div>
+</div></div>
+
+<div class="bigx" id="bigx"><span>✖</span></div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ===== Diagnóstico ===== */
+const LOG=[];function logEv(t,m){LOG.push((new Date).toISOString().slice(11,19)+" "+t+": "+String(m).slice(0,200));if(LOG.length>60)LOG.shift()}
+addEventListener("error",e=>logEv("ERROR",e.message+" @"+(e.lineno||"?")));
+addEventListener("unhandledrejection",e=>logEv("PROMESA",e.reason));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ===== Banco de fábrica (formato: pregunta ; respuesta:puntos ; …) ===== */
+const FACTORY=`# 100 Mexicanos Dijeron · banco de fábrica. Puedes editar, borrar o agregar líneas.
+Menciona algo que se come en el desayuno ; Huevos:30 ; Chilaquiles:22 ; Cereal:14 ; Pan dulce:12 ; Tamales:9 ; Hot cakes:8 ; Fruta:5
+Menciona un deporte que se juegue con pelota ; Fútbol:42 ; Básquetbol:22 ; Béisbol:14 ; Voleibol:10 ; Tenis:7 ; Rugby:5
+Menciona un animal que viva en el mar ; Tiburón:26 ; Delfín:22 ; Ballena:16 ; Pulpo:12 ; Tortuga:10 ; Pez:9 ; Cangrejo:5
+Menciona algo que llevas siempre en la bolsa o la mochila ; Celular:34 ; Cartera:24 ; Llaves:18 ; Audífonos:10 ; Cargador:8 ; Agua:6
+Menciona algo que hace la gente en un día de campo ; Comer:30 ; Jugar:22 ; Asar carne:16 ; Caminar:12 ; Tomar fotos:10 ; Descansar:6 ; Cantar:4
+Menciona una fruta que sea roja ; Fresa:34 ; Manzana:28 ; Sandía:14 ; Cereza:10 ; Granada:8 ; Frambuesa:6
+Menciona algo que se rompe fácilmente ; Vidrio:30 ; Plato:20 ; Huevo:18 ; Corazón:12 ; Celular:8 ; Promesa:7 ; Vaso:5
+Menciona un lugar donde la gente hace fila ; Banco:30 ; Cine:20 ; Súper:16 ; Tortillería:12 ; Aeropuerto:10 ; Hospital:7 ; Taquilla:5
+Menciona un platillo mexicano ; Tacos:30 ; Mole:20 ; Pozole:16 ; Enchiladas:14 ; Tamales:10 ; Chiles en nogada:6 ; Tostadas:4
+Menciona algo que se hace antes de dormir ; Lavarse los dientes:30 ; Ver el celular:24 ; Rezar:14 ; Apagar la luz:12 ; Ponerse la piyama:11 ; Tomar agua:9
+Menciona una razón por la que llegas tarde ; Tráfico:36 ; Me quedé dormido:28 ; Se descompuso el carro:12 ; Lluvia:10 ; No encontraba algo:8 ; Transporte:6
+Menciona algo que se regala en un cumpleaños ; Ropa:24 ; Dinero:20 ; Perfume:16 ; Pastel:14 ; Flores:10 ; Peluche:9 ; Tarjeta:7
+Menciona un oficio u profesión que ayude a la gente enferma ; Doctor:40 ; Enfermera:30 ; Dentista:10 ; Paramédico:8 ; Farmacéutico:7 ; Psicólogo:5
+Menciona algo que se usa en la cocina ; Estufa:26 ; Cuchillo:22 ; Sartén:16 ; Licuadora:14 ; Olla:12 ; Refrigerador:10
+Menciona una cosa que se hace en la iglesia ; Orar:34 ; Cantar:28 ; Escuchar la prédica:16 ; Ofrendar:12 ; Alabar:10
+Menciona algo que hace ruido en la madrugada ; Gallo:28 ; Perro:22 ; Despertador:20 ; Camión de basura:14 ; Vecinos:10 ; Gatos:6
+Menciona un país de América del Sur ; Argentina:26 ; Brasil:24 ; Colombia:18 ; Chile:12 ; Perú:12 ; Venezuela:8
+Menciona algo que las personas pierden con frecuencia ; Llaves:30 ; Celular:22 ; Cartera:16 ; Paciencia:14 ; Calcetines:10 ; Dinero:8
+Menciona algo que se compra en la farmacia ; Medicinas:34 ; Vitaminas:18 ; Vendas:14 ; Pañales:12 ; Shampoo:12 ; Alcohol:10
+Menciona un lugar donde la gente se va de vacaciones ; Playa:40 ; Cancún:18 ; Disneylandia:14 ; Pueblo mágico:12 ; Europa:10 ; Las Vegas:6
+Menciona algo que tiene botones ; Camisa:28 ; Control remoto:22 ; Teléfono:18 ; Elevador:12 ; Calculadora:12 ; Chamarra:8
+Menciona algo que se hace en una boda ; Bailar:32 ; Comer:20 ; Brindar:16 ; Tomar fotos:14 ; Lanzar el ramo:10 ; Casarse:8
+Menciona un personaje de caricatura ; Mickey Mouse:26 ; Bob Esponja:22 ; Pica Piedra:12 ; Bugs Bunny:12 ; Chavo del 8:16 ; Homero Simpson:12
+Menciona una bebida que se toma caliente ; Café:40 ; Té:24 ; Chocolate:16 ; Atole:12 ; Ponche:8
+Menciona algo que le da miedo a la gente ; Arañas:26 ; Alturas:20 ; Oscuridad:16 ; Serpientes:14 ; Morir:12 ; Payasos:12
+Menciona un instrumento musical ; Guitarra:34 ; Piano:24 ; Batería:16 ; Violín:12 ; Trompeta:8 ; Flauta:6
+Menciona algo que se ve en el cielo ; Nubes:30 ; Sol:22 ; Luna:18 ; Estrellas:16 ; Aviones:8 ; Arcoíris:6
+Menciona una materia de la escuela que no le gusta a la gente ; Matemáticas:44 ; Física:20 ; Química:14 ; Historia:10 ; Inglés:7 ; Educación física:5
+Menciona algo que se usa cuando llueve ; Paraguas:44 ; Impermeable:24 ; Botas:14 ; Chamarra:10 ; Gorra:8
+Menciona algo que se come en una fiesta infantil ; Pastel:28 ; Pizza:22 ; Dulces:18 ; Gelatina:12 ; Hot dogs:10 ; Pastelitos:10
+Menciona una fruta tropical ; Mango:28 ; Piña:24 ; Plátano:18 ; Papaya:14 ; Coco:10 ; Guayaba:6
+Menciona algo que la gente revisa en su celular a cada rato ; WhatsApp:32 ; Redes sociales:24 ; La hora:14 ; Mensajes:12 ; Correo:10 ; Batería:8
+Menciona un lugar donde se guarda silencio ; Biblioteca:34 ; Iglesia:22 ; Hospital:16 ; Cine:12 ; Panteón:10 ; Examen:6
+Menciona una cosa que se hace en Navidad ; Cenar:26 ; Abrir regalos:22 ; Posadas:16 ; Armar el árbol:14 ; Piñata:12 ; Rezar:10
+Menciona algo de lo que la gente se queja en el trabajo ; El sueldo:30 ; El jefe:26 ; El horario:16 ; Los compañeros:12 ; El tráfico:10 ; La carga:6
+Menciona algo que se infla ; Globo:42 ; Llanta:28 ; Balón:16 ; Alberca inflable:8 ; Colchón:6
+Menciona un lugar donde se compra comida rápida ; Tacos:26 ; McDonald's:24 ; Pizzería:16 ; Carls Jr:12 ; KFC:12 ; Burger King:10`;
+
+/* ===== Ajustes y estado ===== */
+const DEF={n1:"Equipo 1",n2:"Equipo 2",p1:3,p2:3,pl1:"",pl2:"",rounds:8,secs:30,strikes:3,dbl:true,shuf:true,mute:false,bank:FACTORY};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem("cien-v2")||"{}"))}catch(e){S={...DEF};logEv("STORAGE",e)}
+const save=()=>{try{localStorage.setItem("cien-v2",JSON.stringify(S))}catch(e){logEv("STORAGE",e)}};
+let BANK=[];
+const G={qs:[],i:0,scores:[0,0],ctl:0,rot:[0,0],R:null,phase:"setup",tLeft:0,tTot:0,run:false,raf:0,t0:0,lastSec:-1};
+
+/* ===== Lectura y escritura del banco (estilo Anki: una línea por tarjeta) ===== */
+function parseBank(text){
+  const qs=[],errs=[];
+  text.split(/\r?\n/).forEach((raw,n)=>{
+    const line=raw.trim();if(!line||line.startsWith("#"))return;
+    const sep=line.includes("\t")?"\t":line.includes(";")?";":line.includes("|")?"|":null;
+    if(!sep){errs.push({n:n+1,m:"faltan respuestas"});return}
+    const f=line.split(sep).map(x=>x.trim()).filter(Boolean);
+    const q=f[0],rest=f.slice(1),ans=[];let bad=false;
+    for(let i=0;i<rest.length;i++){
+      const m=rest[i].match(/^(.+?)\s*[:=]\s*(\d{1,3})$/);
+      if(m)ans.push({t:m[1].trim(),p:+m[2]});
+      else if(i+1<rest.length&&/^\d{1,3}$/.test(rest[i+1])){ans.push({t:rest[i],p:+rest[i+1]});i++}
+      else bad=true}
+    if(!q||bad||ans.length<2||ans.length>8){errs.push({n:n+1,m:bad?"revisa el formato respuesta:puntos":ans.length<2?"mínimo 2 respuestas":"máximo 8 respuestas"});return}
+    ans.sort((a,b)=>b.p-a.p);qs.push({q,a:ans})});
+  return {qs,errs}}
+function bankToText(qs){return qs.map(x=>x.q+" ; "+x.a.map(a=>a.t+":"+a.p).join(" ; ")).join("\n")}
+function loadBank(){const r=parseBank(S.bank);BANK=r.qs;if(!BANK.length){S.bank=FACTORY;BANK=parseBank(FACTORY).qs;logEv("BANCO","vacío, se restauró")}$("#bankInfo").textContent=BANK.length+" preguntas"}
+
+/* ===== Sonido sintetizado ===== */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){logEv("AUDIO",e)}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,type="sine",v=.15,when=0,slide=0){if(S.mute)return;const c=ac();if(!c)return;const t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={
+  ding(rank=0){const b=[784,880,988,1047,1175,1319,1480,1568][Math.min(7,rank)];tone(b,.5,"triangle",.22);tone(b*2,.7,"sine",.12,.05);tone(b*1.5,.5,"sine",.08,.1)},
+  buzz(){tone(120,.9,"sawtooth",.28,0,-30);tone(95,.9,"square",.14)},
+  steal(){tone(300,.5,"sawtooth",.15,0,600);tone(900,.2,"square",.1,.45)},
+  win(){[392,523,659,784,1047].forEach((f,i)=>tone(f,.4,"triangle",.2,i*.13));tone(1047,1,"sine",.2,.75);tone(1319,1,"sine",.12,.8)},
+  round(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,"triangle",.2,i*.1))},
+  tick(){tone(900,.05,"square",.06)},click(){tone(700,.04,"triangle",.1)}};
+function muteUI(){$$("#b-mute,#g-mute").forEach(b=>b.textContent=S.mute?"🔇":"🔊")}
+
+/* ===== Confeti ===== */
+const cv=$("#fx"),cx=cv.getContext("2d");let parts=[],fxOn=false;
+function fit(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}addEventListener("resize",fit);fit();
+function burst(n=140){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const W=cv.width,H=cv.height,d=devicePixelRatio;
+  for(let i=0;i<n;i++)parts.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.4,vx:(Math.random()-.5)*18*d,vy:(-Math.random()*18-6)*d,r:6*d*(.6+Math.random()),c:["#ffcf3f","#ff3d8b","#3be0ff","#fff","#27d17f"][i%5],a:Math.random()*6,va:(Math.random()-.5)*.4,life:0});
+  if(!fxOn){fxOn=true;requestAnimationFrame(stepFx)}}
+function stepFx(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.y<cv.height+40&&p.life<260);
+  for(const p of parts){p.life++;p.vy+=.45*devicePixelRatio;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()}
+  if(parts.length)requestAnimationFrame(stepFx);else{fxOn=false;cx.clearRect(0,0,cv.width,cv.height)}}
+
+/* ===== Interfaz general ===== */
+function show(id){$$(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
+const openHelp=()=>$("#ov-help").classList.add("on"),closeHelp=()=>{$("#ov-help").classList.remove("on");try{localStorage.setItem("cien-help","1")}catch(e){}};
+$("#b-help").onclick=$("#g-help").onclick=openHelp;$("#helpClose").onclick=closeHelp;$("#ov-help").onclick=e=>{if(e.target.id==="ov-help")closeHelp()};
+$$("#b-mute,#g-mute").forEach(b=>b.onclick=()=>{S.mute=!S.mute;save();muteUI();SFX.click()});
+$("#b-diag").onclick=async()=>{const txt=["DIAGNÓSTICO · 100 Mexicanos Dijeron v2.0",new Date().toString(),navigator.userAgent,"Pantalla "+innerWidth+"x"+innerHeight+" · DPR "+devicePixelRatio,
+  "Ajustes: "+JSON.stringify({rondas:S.rounds,segundos:S.secs,errores:S.strikes,doble:S.dbl,mezclar:S.shuf,silencio:S.mute,preguntas:BANK.length}),
+  "Fase: "+G.phase+" · Pregunta "+(G.i+1)+"/"+G.qs.length,"Registro:",...(LOG.length?LOG:["(sin fallas ni eventos)"])].join("\n");
+  try{await navigator.clipboard.writeText(txt);toast("Diagnóstico copiado")}catch(e){logEv("PORTAPAPELES",e);prompt("Copia este diagnóstico:",txt)}};
+
+/* ===== Configuración ===== */
+function fillSetup(){["n1","n2","p1","p2","pl1","pl2","rounds","secs","strikes"].forEach(k=>$("#"+k).value=S[k]);$("#dbl").checked=S.dbl;$("#shuf").checked=S.shuf;muteUI();loadBank()}
+function readSetup(){const num=(id,a,b,d)=>{const v=parseInt($("#"+id).value,10);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
+  S.n1=$("#n1").value.trim()||"Equipo 1";S.n2=$("#n2").value.trim()||"Equipo 2";S.pl1=$("#pl1").value;S.pl2=$("#pl2").value;
+  S.p1=num("p1",1,12,3);S.p2=num("p2",1,12,3);S.rounds=num("rounds",1,60,8);S.secs=num("secs",0,120,30);S.strikes=num("strikes",1,5,3);S.dbl=$("#dbl").checked;S.shuf=$("#shuf").checked;save()}
+const players=t=>{const names=(t===0?S.pl1:S.pl2).split(",").map(x=>x.trim()).filter(Boolean),n=t===0?S.p1:S.p2;return Array.from({length:n},(_,i)=>names[i]||"Jugador "+(i+1))};
+
+/* ===== Editor del banco ===== */
+function openBank(){$("#bankTxt").value=S.bank;checkBank();$("#ov-bank").classList.add("on")}
+function checkBank(){const r=parseBank($("#bankTxt").value),st=$("#bankStat");
+  if(r.errs.length){st.className="status bad";st.textContent=r.qs.length+" válidas · "+r.errs.length+" con error: línea "+r.errs.slice(0,4).map(e=>e.n+" ("+e.m+")").join(", ")+(r.errs.length>4?"…":"")}
+  else{st.className="status ok";st.textContent="✔ "+r.qs.length+" preguntas válidas"}return r}
+$("#bankTxt").oninput=checkBank;
+$("#openBank").onclick=openBank;
+$("#bApply").onclick=()=>{const r=checkBank();if(!r.qs.length){toast("No hay preguntas válidas");return}S.bank=$("#bankTxt").value;save();loadBank();toast(r.qs.length+" preguntas guardadas"+(r.errs.length?" ("+r.errs.length+" líneas ignoradas)":""));SFX.click()};
+$("#bClose").onclick=()=>{$("#ov-bank").classList.remove("on");loadBank()};
+$("#bFile").onclick=()=>$("#fileIn").click();
+$("#fileIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();const ta=$("#bankTxt");ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+t.trim();checkBank();toast("Archivo agregado: revisa y guarda")}catch(err){logEv("ARCHIVO",err);toast("No se pudo leer el archivo")}e.target.value=""};
+$("#bPaste").onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim())return toast("El portapapeles está vacío");const ta=$("#bankTxt");ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+t.trim();checkBank();toast("Pegado: revisa y guarda")}catch(err){logEv("PORTAPAPELES",err);toast("Pega con Ctrl+V dentro del cuadro")}};
+$("#bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#bankTxt").value);toast("Copiado")}catch(err){logEv("PORTAPAPELES",err);$("#bankTxt").select()}};
+$("#bDown").onclick=()=>{const txt="# 100 Mexicanos Dijeron · formato: pregunta ; respuesta:puntos ; ...\n"+bankToText(parseBank($("#bankTxt").value).qs)+"\n";
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));a.download="preguntas-100-mexicanos.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Exportado")};
+$("#bAdd").onclick=()=>{const ta=$("#bankTxt");ta.value=(ta.value.trim()+"\nMenciona algo que… ; Respuesta uno:40 ; Respuesta dos:30 ; Respuesta tres:20 ; Respuesta cuatro:10").trim();checkBank();ta.scrollTop=ta.scrollHeight};
+$("#bReset").onclick=()=>{if(confirm("¿Restaurar las preguntas de fábrica? Se pierden tus cambios no exportados.")){$("#bankTxt").value=FACTORY;checkBank()}};
+$("#ov-bank").onclick=e=>{if(e.target.id==="ov-bank")$("#bClose").click()};
+
+/* ===== Juego ===== */
+function startGame(){readSetup();loadBank();if(!BANK.length)return openBank();ac();
+  let pool=BANK.slice();if(S.shuf)for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  G.qs=pool.slice(0,Math.min(S.rounds,pool.length));G.i=0;G.scores=[0,0];G.ctl=0;G.rot=[0,0];show("s-game");newRound(true)}
+function newRound(first){const q=G.qs[G.i];if(!first)G.ctl=1-G.ctl;
+  G.R={q,rev:new Set(),strikes:0,bank:0,phase:"play",ctl:G.ctl,done:false,mult:(S.dbl&&G.i===G.qs.length-1&&G.qs.length>1)?2:1};
+  G.phase="play";$("#qn").textContent="PREGUNTA "+(G.i+1)+"/"+G.qs.length;$("#qt").textContent=q.q;
+  $("#board").innerHTML=Array.from({length:8},(_,k)=>{const a=q.a[k];return a?`<button class="slot" data-k="${k}" aria-label="Respuesta ${k+1}"><div class="in"><div class="face f"><b>${k+1}</b></div><div class="face b"><span>${esc(a.t)}</span><em>${a.p}</em></div></div></button>`
+    :`<div class="slot empty"><div class="in"><div class="face f"><b>·</b></div></div></div>`}).join("");
+  $("#next").style.display="none";$("#xbtn").style.display="";$("#skip").style.display="";$("#showall").style.display="";$("#banner").classList.remove("on");
+  $("#mult").textContent=G.R.mult>1?"¡RONDA DOBLE!":"";paint();startTurn()}
+function paint(){const R=G.R;$("#nm1").textContent=S.n1;$("#nm2").textContent=S.n2;$("#pt1").textContent=G.scores[0];$("#pt2").textContent=G.scores[1];
+  $("#bank").textContent=R.bank*R.mult;
+  const side=R.phase==="steal"?1-R.ctl:R.ctl;
+  [0,1].forEach(t=>{const el=$("#tm"+(t+1));el.classList.toggle("ctl",!R.done&&side===t);el.classList.toggle("can",R.rev.size===0&&R.strikes===0&&!R.done&&R.phase==="play");
+    const pl=players(t);$("#who"+(t+1)).textContent=(!R.done&&side===t)?"Responde: "+pl[G.rot[t]%pl.length]:pl.length+" jugadores"});
+  [0,1].forEach(t=>{$("#xs"+(t+1)).innerHTML=Array.from({length:S.strikes},(_,k)=>`<i class="${t===R.ctl&&k<R.strikes?"on":""}">✖</i>`).join("")});
+  const bn=$("#banner");if(R.phase==="steal"&&!R.done){bn.textContent="¡ROBO! "+(side===0?S.n1:S.n2)+" tiene una sola oportunidad";bn.classList.add("on")}else bn.classList.remove("on");
+  $("#turnTxt").textContent=R.done?"Ronda terminada":R.phase==="steal"?"Robo de "+(side===0?S.n1:S.n2):"Control: "+(side===0?S.n1:S.n2)}
+$$(".team").forEach(el=>el.onclick=()=>{const R=G.R;if(!R||R.done||R.rev.size||R.strikes||R.phase!=="play")return;const t=el.id==="tm1"?0:1;if(t!==R.ctl){R.ctl=G.ctl=t;SFX.click();paint();startTurn()}});
+
+/* reloj de turno */
+function startTurn(){cancelAnimationFrame(G.raf);const on=S.secs>0&&!G.R.done;$("#tring").style.display=on?"":"none";$("#pbtn").style.display=on?"":"none";if(!on){G.run=false;return}
+  G.tTot=G.tLeft=S.secs;G.run=true;G.t0=performance.now();G.lastSec=-1;$("#pbtn").textContent="⏸ Pausa";clock()}
+function clock(){if(!G.run)return;const n=performance.now();G.tLeft-=(n-G.t0)/1000;G.t0=n;const sec=Math.ceil(Math.max(0,G.tLeft));
+  $("#tnum").textContent=sec;$("#tarc").style.strokeDashoffset=157*(1-Math.max(0,G.tLeft)/G.tTot);$("#tring").classList.toggle("low",G.tLeft<=5);
+  if(sec!==G.lastSec){G.lastSec=sec;if(sec<=5&&sec>0)SFX.tick()}
+  if(G.tLeft<=0){G.run=false;toast("¡Se acabó el tiempo!");return strike(true)}G.raf=requestAnimationFrame(clock)}
+$("#pbtn").onclick=()=>{if(!S.secs||G.R.done)return;if(G.run){G.run=false;cancelAnimationFrame(G.raf);$("#pbtn").textContent="▶ Seguir"}else{G.run=true;G.t0=performance.now();$("#pbtn").textContent="⏸ Pausa";clock()}};
+
+/* revelar y errores */
+function reveal(k,late){const R=G.R;if(!R||R.rev.has(k)||!R.q.a[k])return;R.rev.add(k);const el=$$(".slot")[k];el.classList.add("rev");if(late)el.classList.add("late");else el.classList.add("just");
+  if(late)return;SFX.ding(k);const pts=R.q.a[k].p;
+  if(R.phase==="steal"){R.bank+=pts;paint();return endRound(1-R.ctl)}
+  R.bank+=pts;const pl=players(R.ctl);G.rot[R.ctl]=(G.rot[R.ctl]+1)%pl.length;paint();
+  if(R.rev.size===R.q.a.length)return endRound(R.ctl);startTurn()}
+$("#board").onclick=e=>{const s=e.target.closest(".slot");if(!s||s.classList.contains("empty")||G.R.done)return;reveal(+s.dataset.k,false)};
+function strike(auto){const R=G.R;if(!R||R.done)return;G.run=false;cancelAnimationFrame(G.raf);SFX.buzz();const x=$("#bigx");x.classList.remove("on");void x.offsetWidth;x.classList.add("on");setTimeout(()=>x.classList.remove("on"),1250);
+  if(R.phase==="steal"){logEv("ROBO","falló");return endRound(R.ctl)}
+  R.strikes++;const pl=players(R.ctl);G.rot[R.ctl]=(G.rot[R.ctl]+1)%pl.length;
+  if(R.strikes>=S.strikes){R.phase="steal";SFX.steal();setTimeout(SFX.steal,10)}paint();if(!R.done)startTurn()}
+$("#xbtn").onclick=()=>strike(false);
+function endRound(winner){const R=G.R;if(R.done)return;R.done=true;G.run=false;cancelAnimationFrame(G.raf);G.phase="done";
+  const total=R.bank*R.mult;G.scores[winner]+=total;logEv("RONDA",(G.i+1)+" +"+total+" -> "+winner);
+  R.q.a.forEach((_,k)=>{if(!R.rev.has(k))setTimeout(()=>{R.rev.add(k);$$(".slot")[k].classList.add("rev","late")},500+k*180)});
+  $("#bank").textContent=0;paint();$("#tring").style.display="none";$("#pbtn").style.display="none";
+  const last=G.i>=G.qs.length-1;$("#next").textContent=last?"Ver resultado 🏆":"Siguiente ➜";$("#next").style.display="";$("#xbtn").style.display="none";$("#skip").style.display="none";$("#showall").style.display="none";
+  $("#banner").textContent="🎉 "+(winner===0?S.n1:S.n2)+" se lleva "+total+" puntos";$("#banner").classList.add("on");SFX.round();burst(90);toast("+"+total+" para "+(winner===0?S.n1:S.n2))}
+$("#next").onclick=()=>{SFX.click();if(G.i>=G.qs.length-1)return finish();G.i++;newRound(false)};
+$("#skip").onclick=()=>{const R=G.R;if(R.done)return;if(G.i>=G.qs.length-1&&BANK.length<=G.qs.length){toast("No quedan más preguntas");return}
+  const used=new Set(G.qs.map(q=>q.q)),spare=BANK.filter(q=>!used.has(q.q));
+  if(spare.length)G.qs[G.i]=spare[Math.floor(Math.random()*spare.length)];else{const [q]=G.qs.splice(G.i,1);G.qs.push(q)}
+  logEv("SALTO","pregunta "+(G.i+1));SFX.click();const keep=G.ctl;newRound(true);G.ctl=keep;G.R.ctl=keep;paint()};
+$("#showall").onclick=()=>{const R=G.R;if(R.done)return;R.q.a.forEach((_,k)=>{if(!R.rev.has(k)){R.rev.add(k);$$(".slot")[k].classList.add("rev","late")}});toast("Respuestas mostradas, sin puntos");G.run=false;cancelAnimationFrame(G.raf);R.phase="play";endRound(R.ctl)};
+
+function finish(){G.phase="end";show("s-end");const [a,b]=G.scores,tie=a===b,w=a>b?0:1,names=[S.n1,S.n2];
+  $("#endT").textContent=tie?"¡Empate!":"¡Ganó "+names[w]+"!";
+  const pod=(i,win)=>`<div class="pod ${win?"w":"l"}"><div style="font-size:30px">${win?"🏆":""}</div><div style="font-weight:800">${esc(names[i])}</div><b>${G.scores[i]}</b></div>`;
+  $("#podium").innerHTML=tie?pod(0,true)+pod(1,true):pod(w,true)+pod(1-w,false);SFX.win();burst(240);setTimeout(()=>burst(180),700)}
+$("#go").onclick=startGame;$("#again").onclick=startGame;$("#toSetup").onclick=()=>{show("s-setup");fillSetup()};
+$("#g-home").onclick=()=>{if(confirm("¿Volver al inicio? Se pierde la partida actual.")){G.run=false;cancelAnimationFrame(G.raf);show("s-setup");fillSetup()}};
+addEventListener("keydown",e=>{if(["INPUT","TEXTAREA"].includes(e.target.tagName))return;if(e.key==="Escape"){closeHelp();return}
+  if(!$("#s-game").classList.contains("on")||$$(".overlay.on").length)return;
+  if(e.key>="1"&&e.key<="8"){reveal(+e.key-1,false)}else if(e.key.toLowerCase()==="x")strike(false);else if(e.key.toLowerCase()==="n"&&G.R.done)$("#next").click()});
+
+fillSetup();try{if(!localStorage.getItem("cien-help"))openHelp()}catch(e){}
+</script>
 </body>
-
 </html>

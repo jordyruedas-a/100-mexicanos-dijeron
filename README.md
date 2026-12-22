@@ -1,8 +1,18 @@
-# 100-mexicanos-dijeron
+# 100 Mexicanos Dijeron
 
-A "Family Feud" style trivia game, inspired by the famous Mexican TV show "100 Mexicanos Dijeron". 
+Juego de preguntas estilo concurso para dos equipos, en **un solo archivo** (`index.html`). Sin instalar nada.
 
-The game presents a prompt and requires the player to guess the most popular answers among 100 surveyed people. Points are awarded based on the survey response value.
+## Funciones
+- Tablero con casillas que giran, pozo "En juego", errores con X gigante, **robo** y ronda final doble.
+- Configurable: nombres y número de jugadores por equipo, preguntas por partida, segundos por turno (0 = sin reloj), errores para el robo.
+- **Saltar pregunta**, mostrar todas las respuestas, pausar el reloj.
+- Sonidos y efectos (WebAudio y confeti, sin archivos externos) y ayuda "Cómo jugar".
+- **Banco de preguntas tipo Anki**: una pregunta por línea.
+  `Pregunta ; Respuesta:puntos ; Respuesta:puntos ; ...` (de 2 a 8 respuestas; también acepta tabuladores).
+  Pega, importa un `.txt`/`.csv`/`.tsv` o exporta tu banco con un clic.
+- Botón **Copiar diagnóstico** con un registro ligero de fallas.
 
-**Tech Stack:** HTML, CSS, JavaScript.
-**Key Features:** Survey-based gameplay, simple and intuitive UI, and score tracking.
+Atajos en juego: `1-8` revelar, `X` error, `N` siguiente.
+
+## Licencia
+MIT
