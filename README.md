@@ -2,6 +2,27 @@
 
 Juego de preguntas estilo concurso para dos equipos, en **un solo archivo** (`index.html`). Sin instalar nada.
 
+
+<!-- demo -->
+## Así se ve
+
+<p align="center"><img src="docs/media/demo.gif" alt="Partida de demostración" width="720"></p>
+
+*Una ronda: se revelan respuestas con las teclas `1`–`8`, `X` marca un error y el pozo "En juego" se lo lleva quien acierta.*
+
+| 1. Cómo jugar | 2. Configuración |
+|---|---|
+| <img src="docs/media/01-ayuda.png" alt="Ayuda de cómo jugar"> | <img src="docs/media/02-configuracion.png" alt="Pantalla de configuración"> |
+| **3. Partida** | **4. Respuestas reveladas** |
+| <img src="docs/media/03-partida.png" alt="Tablero de la partida"> | <img src="docs/media/04-respuestas.png" alt="Respuestas reveladas con confeti"> |
+
+### Paso a paso
+1. Abre `index.html` (doble clic, no necesita servidor). La primera vez aparece la ayuda "Cómo jugar".
+2. En **Configuración** escribe los nombres de los equipos, cuántas rondas, los segundos por turno y los errores para el robo.
+3. Pulsa **Empezar**. Con el teclado: `1`–`8` revelan respuestas, `X` es un error, `N` pasa a la siguiente pregunta, `Esc` cierra ventanas.
+4. Al terminar las rondas aparece el marcador final con el equipo ganador.
+<!-- /demo -->
+
 ## Funciones
 - Tablero con casillas que giran, pozo "En juego", errores con X gigante, **robo** y ronda final doble.
 - Configurable: nombres y número de jugadores por equipo, preguntas por partida, segundos por turno (0 = sin reloj), errores para el robo.
