@@ -16,3 +16,6 @@ Atajos en juego: `1-8` revelar, `X` error, `N` siguiente.
 
 ## Licencia
 MIT
+
+## Diseño
+Estilo arcade pixel (fuente Press Start 2P, licencia SIL OFL, incrustada en el HTML).
